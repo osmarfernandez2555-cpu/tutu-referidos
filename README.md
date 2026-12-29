@@ -9,7 +9,7 @@ Servidor Node (Express) con su propia base PostgreSQL, independiente de Ruthina.
 - `/referidos/bases` — Términos y Condiciones completos
 - `/referidos/admin` — panel interno (pide contraseña)
 - `/salud` — chequeo del servidor y la base
-- `/api/referidos` — API (alta pública; lista, cambios y CSV con contraseña)
+- `/api/referidos` — API (alta pública; lista, cambios y CSV con contraseña). La app de la dirección (repo `tutu-appshet`) lee y cambia con una llave que vence sola, sin contraseña
 
 ## Archivos
 
@@ -36,6 +36,7 @@ Cada tramo empieza en la imagen donde termina el anterior, así el recorrido no 
 
 ## Variables opcionales
 
+- `TUTU_PANEL_URL` — dirección del panel que valida esa llave (def. `https://tutu-appshet-production.up.railway.app`)
 - `REFERIDOS_INICIO` / `REFERIDOS_FIN` — fechas de la campaña (def. 2026-11-12 00:00 y 2026-12-31 23:59, hora argentina)
 - `REFERIDOS_MADURACION_DIAS` — días que tiene el referido para comprar (def. 60)
 - `REFERIDOS_TOPE_REFERENTE` — beneficios máximos por persona (def. 0 = sin límite)
