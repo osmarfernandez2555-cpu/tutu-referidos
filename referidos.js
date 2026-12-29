@@ -11,9 +11,12 @@
 //    GET   /api/referidos?estado=&q=     lista
 //    PATCH /api/referidos/:id            { estado, notas, vendedor }
 //    GET   /api/referidos.csv?pass=...   exporta a Excel/CSV
+//  La lista y los cambios también se abren desde la app de la dirección (repo tutu-appshet), sin contraseña:
+//  manda en el header x-tutu-llave una llave que vence en minutos y acá se le pregunta al panel si es válida.
 //
 //  Variables de entorno (Railway → Variables del servicio tutu-referidos):
 //    REFERIDOS_PANEL_PASS   contraseña del panel                      [obligatoria para el panel]
+//    TUTU_PANEL_URL         dirección del panel (def: https://tutu-appshet-production.up.railway.app)
 //    REFERIDOS_INICIO       inicio de la campaña  (def: 2026-11-12T00:00:00-03:00)
 //    REFERIDOS_FIN          fin de la campaña     (def: 2026-12-31T23:59:59-03:00)
 //    REFERIDOS_MADURACION_DIAS  días que tiene el referido para comprar (def: 60)
@@ -80,7 +83,8 @@ module.exports = function (app, pool) {
     .then(() => pool.query(`ALTER TABLE referidos ADD COLUMN IF NOT EXISTS ref_dni TEXT,
                                                    ADD COLUMN IF NOT EXISTS ref_email TEXT,
                                                    ADD COLUMN IF NOT EXISTS comp_email TEXT,
-                                                   ADD COLUMN IF NOT EXISTS entregado_en TIMESTAMPTZ`))
+                                                   ADD COLUMN IF NOT EXISTS entregado_en TIMESTAMPTZ,
+                                                   ADD COLUMN IF NOT EXISTS cambiado_por TEXT`))
     .then(() => pool.query('CREATE INDEX IF NOT EXISTS referidos_comp_tel_idx ON referidos (comp_tel_norm)'))
     .then(() => console.log('✅ Tabla referidos lista'))
     .catch(e => console.error('❌ Tabla referidos:', e.message))
@@ -104,12 +108,12 @@ module.exports = function (app, pool) {
 
   // límite simple por IP: 8 envíos cada 15 minutos
   const intentos = new Map()
-  function limitado(req) {
-    const k = ip(req), ahora = Date.now()
+  function limitado(req, para = '', tope = 8) {
+    const k = para + ip(req), ahora = Date.now()
     const lista = (intentos.get(k) || []).filter(t => ahora - t < 15 * 60 * 1000)
     lista.push(ahora); intentos.set(k, lista)
     if (intentos.size > 5000) intentos.clear()
-    return lista.length > 8
+    return lista.length > tope
   }
 
   function passOk(req) {
@@ -122,6 +126,35 @@ module.exports = function (app, pool) {
   function exigirPass(req, res) {
     if (!process.env.REFERIDOS_PANEL_PASS) { res.status(503).json({ error: 'Falta configurar REFERIDOS_PANEL_PASS en Railway (Variables).' }); return false }
     if (!passOk(req)) { res.status(401).json({ error: 'Contraseña incorrecta.' }); return false }
+    return true
+  }
+
+  // Llave de la app de la dirección. La respuesta buena se recuerda 1 minuto. Devuelve quién es.
+  const PANEL = env('TUTU_PANEL_URL', 'https://tutu-appshet-production.up.railway.app').replace(/\/+$/, '')
+  const llaves = new Map()
+  async function quienEs(llave) {
+    const k = crypto.createHash('sha256').update(llave).digest('hex'), ya = llaves.get(k)
+    if (ya && ya.hasta > Date.now()) return ya.nombre
+    const r = await fetch(PANEL + '/api/entrar/vigente', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ llave, web: 'referidos' }), signal: AbortSignal.timeout(10000) })
+    if (r.status === 401) return null
+    const j = await r.json()
+    if (!r.ok || !j.persona) throw new Error('respuesta ' + r.status)
+    if (llaves.size > 200) llaves.clear()
+    const nombre = txt(j.persona.nombre || j.persona.usuario, 80) || 'panel'
+    llaves.set(k, { nombre, hasta: Date.now() + 60000 })
+    return nombre
+  }
+  // La contraseña de siempre o la llave. Con la llave deja en req.quien quién entró.
+  async function permitir(req, res) {
+    const llave = req.headers['x-tutu-llave']
+    if (!llave) return exigirPass(req, res)
+    if (limitado(req, 'llave', 300)) { res.status(429).json({ error: 'Demasiados pedidos seguidos.' }); return false }
+    try { req.quien = await quienEs(String(llave).slice(0, 1000)) } catch (e) {
+      console.error('❌ Llave del panel:', e.message)
+      res.status(503).json({ error: 'No se pudo comprobar el ingreso. Probá de nuevo en un minuto.' }); return false
+    }
+    if (!req.quien) { res.status(401).json({ error: 'El ingreso venció.' }); return false }
     return true
   }
 
@@ -213,7 +246,7 @@ module.exports = function (app, pool) {
 
   // ── panel ────────────────────────────────────────────────────────────────
   app.get('/api/referidos', async (req, res) => {
-    if (!exigirPass(req, res)) return
+    if (!(await permitir(req, res))) return
     try {
       const cond = [], vals = []
       if (ESTADOS.includes(req.query.estado)) { vals.push(req.query.estado); cond.push(`estado = $${vals.length}`) }
@@ -254,7 +287,7 @@ module.exports = function (app, pool) {
   })
 
   app.patch('/api/referidos/:id', async (req, res) => {
-    if (!exigirPass(req, res)) return
+    if (!(await permitir(req, res))) return
     try {
       const id = parseInt(req.params.id, 10)
       const b = req.body || {}
@@ -269,6 +302,7 @@ module.exports = function (app, pool) {
       if (b.notas !== undefined) { vals.push(txt(b.notas, 2000)); sets.push(`notas = $${vals.length}`) }
       if (b.vendedor !== undefined) { vals.push(txt(b.vendedor, 60)); sets.push(`vendedor = $${vals.length}`) }
       if (!sets.length) return res.status(400).json({ error: 'Nada para actualizar.' })
+      vals.push(req.quien || null); sets.push(`cambiado_por = $${vals.length}`)
       vals.push(id)
       const r = await pool.query(`UPDATE referidos SET ${sets.join(', ')}, actualizado = NOW() WHERE id = $${vals.length} RETURNING *`, vals)
       if (!r.rows.length) return res.status(404).json({ error: 'No existe ese referido.' })
