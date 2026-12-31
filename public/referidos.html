@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Club de Referidos · Tutu Automotores</title>
-<meta name="description" content="¿Conocés a alguien que quiere comprar un auto? Pasale el dato a Tutu Automotores y cobrá $100.000 cuando se le entrega el auto. Vigente hasta el 31/12/2026.">
+<meta name="description" content="¿Conocés a alguien que quiere comprar un auto? Pasale el dato a Tutu Automotores y cobrá $100.000 cuando se le entrega el auto. Vigente hasta el 31/03/2027.">
 <meta property="og:title" content="Club de Referidos · Tutu Automotores">
 <meta property="og:description" content="Pasanos un comprador. Si compra en Tutu, cobrás $100.000.">
 <meta name="theme-color" content="#0E1116">
@@ -542,7 +542,7 @@ details .cuerpo li{margin-bottom:6px}
         </details>
         <details>
           <summary>¿Hasta cuándo puede comprar mi referido?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <div class="cuerpo"><p>La campaña recibe referidos del 12/11/2026 al 31/12/2026. Cada referido tiene 60 días desde que lo cargás para concretar la compra.</p></div>
+          <div class="cuerpo"><p>La campaña recibe referidos del 12/11/2026 al 31/03/2027. Cada referido tiene 60 días desde que lo cargás para concretar la compra.</p></div>
         </details>
         <details>
           <summary>¿Qué pasa si dos personas cargan al mismo comprador?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
@@ -581,7 +581,7 @@ details .cuerpo li{margin-bottom:6px}
     sections: [
       { id:'dato', label:'El dato', still:'/img/tramo1.webp', stillMobile:'/img/tramo1-m.webp', clip:'/vid/tramo1.mp4', clipMobile:'/vid/tramo1-m.mp4', accent:'#3686F7', scroll:1.6, linger:0.35,
         title:'Pasanos un comprador. Cobrá $100.000.',
-        body:'¿Conocés a alguien que busca auto? Cargá su dato. Si compra en Tutu, te pagamos $100.000 dentro de los 30 días de la entrega del auto. Vigente hasta el 31/12/2026.',
+        body:'¿Conocés a alguien que busca auto? Cargá su dato. Si compra en Tutu, te pagamos $100.000 dentro de los 30 días de la entrega del auto. Vigente hasta el 31/03/2027.',
         cta:{ primary:{ label:'Cargar un referido', href:'#referir' } } },
       { id:'llamada', label:'La llamada', still:'/img/tramo2.webp', stillMobile:'/img/tramo2-m.webp', clip:'/vid/tramo2.mp4', clipMobile:'/vid/tramo2-m.mp4', accent:'#3686F7',
         title:'Lo atendemos nosotros.',
@@ -618,7 +618,7 @@ details .cuerpo li{margin-bottom:6px}
   var API = (window.TUTU_REFERIDOS_API || '').replace(/\/+$/, '');
   var LINK_PUBLICO = (API || location.origin) + '/referidos';
   var INICIO = new Date('2026-11-12T00:00:00-03:00');
-  var FIN = new Date('2026-12-31T23:59:59-03:00'); // Plazo de Vigencia (cláusula SEGUNDA)
+  var FIN = new Date('2027-03-31T23:59:59-03:00'); // Plazo de Vigencia (cláusula SEGUNDA)
   var GUARDADO = 'tutu_referido_borrador_v1';
   var YO = 'tutu_referidor_v1';
 
@@ -901,7 +901,7 @@ details .cuerpo li{margin-bottom:6px}
     form.hidden = true;
     var l = $('#listo'); l.classList.add('ver');
     l.querySelector('.sello').hidden = true; $('#otro').hidden = true; $('#listoCodigo').hidden = true;
-    $('#listoTitulo').textContent = ahora > FIN ? 'La campaña terminó el 31/12/2026.' : 'La campaña empieza el 12/11/2026.';
+    $('#listoTitulo').textContent = ahora > FIN ? 'La campaña terminó el 31/03/2027.' : 'La campaña empieza el 12/11/2026.';
     $('#listoTexto').textContent = 'Ya no se reciben referidos por este formulario. Si tenés un referido en curso, escribinos al WhatsApp 351 517-1111.';
     $('#compartir').hidden = true;
   }

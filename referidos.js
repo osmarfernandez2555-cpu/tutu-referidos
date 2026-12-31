@@ -18,7 +18,7 @@
 //    REFERIDOS_PANEL_PASS   contraseña del panel                      [obligatoria para el panel]
 //    TUTU_PANEL_URL         dirección del panel (def: https://tutu-appshet-production.up.railway.app)
 //    REFERIDOS_INICIO       inicio de la campaña  (def: 2026-11-12T00:00:00-03:00)
-//    REFERIDOS_FIN          fin de la campaña     (def: 2026-12-31T23:59:59-03:00)
+//    REFERIDOS_FIN          fin de la campaña     (def: 2027-03-31T23:59:59-03:00)
 //    REFERIDOS_MADURACION_DIAS  días que tiene el referido para comprar (def: 60)
 //    REFERIDOS_TOPE_REFERENTE   beneficios máximos por referente (def: 0 = sin límite)
 //    REFERIDOS_TOPE_TOTAL       beneficios máximos en toda la campaña (def: 0 = sin límite)
@@ -37,12 +37,15 @@ const ESTADOS = ['nuevo', 'contactado', 'en_gestion', 'vendido', 'pagado', 'desc
 const PREMIO = 100000
 const env = (k, d) => (process.env[k] === undefined || process.env[k] === '' ? d : process.env[k])
 const INICIO = new Date(env('REFERIDOS_INICIO', '2026-11-12T00:00:00-03:00'))
-const FIN = new Date(env('REFERIDOS_FIN', '2026-12-31T23:59:59-03:00'))
+const FIN = new Date(env('REFERIDOS_FIN', '2027-03-31T23:59:59-03:00'))
 const MADURACION = parseInt(env('REFERIDOS_MADURACION_DIAS', '60'), 10) || 60
 const TOPE_REF = parseInt(env('REFERIDOS_TOPE_REFERENTE', '0'), 10) || 0   // 0 = sin límite por referente
 const TOPE_TOTAL = parseInt(env('REFERIDOS_TOPE_TOTAL', '0'), 10) || 0   // 0 = sin cupo
 
 module.exports = function (app, pool) {
+  // Hasta cuándo recibe referidos de verdad, con las variables de Railway incluidas.
+  app.get('/api/referidos/vigencia', (req, res) => res.json({ inicio: INICIO, fin: FIN, abierta: Date.now() >= INICIO && Date.now() <= FIN }))
+
   // ── tabla ────────────────────────────────────────────────────────────────
   pool.query(`
     CREATE TABLE IF NOT EXISTS referidos (
