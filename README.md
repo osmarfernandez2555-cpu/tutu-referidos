@@ -1,6 +1,6 @@
 # Club de Referidos · Tutu Automotores
 
-Landing, Términos y Condiciones y panel interno de la campaña “Referidos” (vigente del 12/11/2026 al 31/12/2026).
+Landing, Términos y Condiciones y panel interno de la campaña “Referidos” (vigente del 12/11/2026 al 31/03/2027; hasta el 31/12/2026 en su versión original).
 Servidor Node (Express) con su propia base PostgreSQL, independiente de Ruthina.
 
 ## Rutas
@@ -37,7 +37,7 @@ Cada tramo empieza en la imagen donde termina el anterior, así el recorrido no 
 ## Variables opcionales
 
 - `TUTU_PANEL_URL` — dirección del panel que valida esa llave (def. `https://tutu-appshet-production.up.railway.app`)
-- `REFERIDOS_INICIO` / `REFERIDOS_FIN` — fechas de la campaña (def. 2026-11-12 00:00 y 2026-12-31 23:59, hora argentina)
+- `REFERIDOS_INICIO` / `REFERIDOS_FIN` — fechas de la campaña (def. 2026-11-12 00:00 y 2027-03-31 23:59, hora argentina)
 - `REFERIDOS_MADURACION_DIAS` — días que tiene el referido para comprar (def. 60)
 - `REFERIDOS_TOPE_REFERENTE` — beneficios máximos por persona (def. 0 = sin límite)
 - `REFERIDOS_TOPE_TOTAL` — beneficios máximos de la campaña (def. 0 = sin cupo)
