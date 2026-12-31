@@ -616,7 +616,7 @@ details .cuerpo li{margin-bottom:6px}
   // Si algún día se publica la página en otro sitio, definí antes de este script
   //   window.TUTU_REFERIDOS_API = 'https://tu-servicio.up.railway.app'
   var API = (window.TUTU_REFERIDOS_API || '').replace(/\/+$/, '');
-  var LINK_PUBLICO = (API || location.origin) + '/referidos';
+  var LINK_PUBLICO = API || /\.railway\.app$/i.test(location.hostname) ? (API || location.origin) + '/referidos' : location.origin; // con dirección propia, el link va corto
   var INICIO = new Date('2026-11-12T00:00:00-03:00');
   var FIN = new Date('2027-03-31T23:59:59-03:00'); // Plazo de Vigencia (cláusula SEGUNDA)
   var GUARDADO = 'tutu_referido_borrador_v1';
