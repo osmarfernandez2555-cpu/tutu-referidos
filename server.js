@@ -23,7 +23,8 @@ pool.query('SELECT 1').then(() => console.log('✅ PostgreSQL conectado OK')).ca
 
 require('./referidos')(app, pool)
 
-app.get('/', (req, res) => res.redirect('/referidos'))
+// Con dirección propia (referidos.tutuautomotores.com) la página abre sin el /referidos atrás. En la de Railway sigue igual.
+app.get('/', (req, res) => /\.railway\.app$/i.test(req.hostname) ? res.redirect('/referidos') : res.sendFile(path.join(__dirname, 'public', 'referidos.html')))
 app.get('/salud', (req, res) => pool.query('SELECT 1').then(() => res.json({ ok: true })).catch(e => res.status(500).json({ ok: false, error: e.message })))
 app.use(express.static(path.join(__dirname, 'public'), { index: false }))
 
